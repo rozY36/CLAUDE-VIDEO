@@ -4,7 +4,7 @@
 - `edl.json` – cut list, seconds in the raw footage
 - `transcript.json` – word timings on the raw footage
 
-Footage and sound files are not in git. To rebuild it from the raw clip (`RAW.MOV`):
+Footage, photos (`assets/img/`) and sound files are not in git. To rebuild it from the raw clip (`RAW.MOV`):
 
 ```
 ffmpeg -i RAW.MOV -an -vf fps=60,format=yuv420p -c:v libx264 -preset veryfast -crf 17 -g 30 -movflags +faststart assets/source.mp4
