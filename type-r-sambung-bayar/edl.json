@@ -1,0 +1,15 @@
+{"fps":30,"note":"in/out = audio range in the raw footage (s). vin = where the picture starts if later than the audio, so the old burned-in caption never flashes. slip = picture runs this much earlier than the audio.",
+"segments":[
+{"id":"a","in":0.0,"out":5.967},
+{"id":"b","in":9.2,"out":24.1,"vin":9.267},
+{"id":"c","in":28.9,"out":43.233,"vin":29.0},
+{"id":"d","in":43.5,"out":46.967},
+{"id":"e","in":47.333,"out":50.333},
+{"id":"f","in":50.467,"out":51.934},
+{"id":"g","in":52.133,"out":53.8},
+{"id":"h","in":54.2,"out":55.5},
+{"id":"i","in":56.333,"out":59.766},
+{"id":"j","in":60.333,"out":62.566},
+{"id":"k","in":63.967,"out":67.45,"slip":0.017},
+{"id":"l","in":69.9,"out":73.467,"vin":69.95},
+{"id":"m","in":76.233,"out":83.466,"vin":76.433}]}

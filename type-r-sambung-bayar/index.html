@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="utf-8" />
+    <title>Type R, jangan sambung bayar</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Barlow Condensed"; font-weight: 900; font-style: italic; src: url("assets/fonts/barlow-condensed-latin-900-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: italic; src: url("assets/fonts/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; src: url("assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+      :root { --red: #e4002b; --ink: #0c0c0e; --white: #fff; --gold: #ffd23f; --go: #17b26a; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: "Barlow Condensed", sans-serif; font-weight: 900; font-style: italic; color: var(--white); text-transform: uppercase; line-height: 0.9; }
+      #cam { position: absolute; inset: 0; transform-origin: 50% 20%; }
+      #cam video { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      section { position: absolute; inset: 0; z-index: 2; }
+      section > * { position: absolute; }
+      small { display: block; font-size: 44px; font-weight: 700; letter-spacing: 1px; line-height: 1; }
+      strong { display: block; font-weight: 900; }
+      .draw { fill: none; stroke-dasharray: 100 120; stroke-dashoffset: 110; }
+      /* slab: black plate, red leading edge */
+      .slab { left: 120px; top: 510px; background: var(--ink); border-left: 18px solid var(--red); padding: 26px 40px 30px 30px; }
+      .slab strong { font-size: 128px; margin-top: 6px; }
+      .slab.why { display: flex; align-items: center; gap: 28px; }
+      .slab.why em { font-size: 250px; line-height: 0.76; color: var(--red); }
+      .slab.why strong { font-size: 92px; }
+      .mark { left: 742px; top: 470px; width: 130px; height: 130px; background: var(--red); border-radius: 50%; padding: 26px; }
+      .ic { display: block; width: 100%; height: 100%; } .ic path { stroke: #fff; stroke-width: 6; }
+      /* hook */
+      .big { left: 120px; top: 490px; } .big span { display: block; font-size: 232px; line-height: 0.8; margin-bottom: 14px; text-shadow: 0 8px 0 var(--ink), 0 0 34px rgba(0,0,0,.55); }
+      #hook-x { left: 100px; top: 478px; width: 800px; height: 420px; } #hook-x path { stroke: var(--red); stroke-width: 40; }
+      /* fleet */
+      #fleet-g { left: 120px; top: 500px; width: 768px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 18px; }
+      .car svg { display: block; width: 100%; fill: #fff; stroke: var(--ink); stroke-width: 2.5; filter: drop-shadow(0 5px 0 rgba(0,0,0,.45)); } .car .win { fill: var(--ink); } .car circle { fill: var(--ink); stroke: #fff; }
+      #fleet-g .car:nth-child(5n + 2) svg { fill: var(--red); }
+      /* deposit flow */
+      #flow-l { left: 120px; top: 500px; width: 768px; height: 420px; } #flow-l path { stroke-width: 16; stroke: var(--ink); } #flow-p2 { stroke: var(--go) !important; }
+      .node { background: var(--ink); font-size: 64px; padding: 20px 28px; text-align: center; }
+      #flow-d { left: 304px; top: 500px; width: 400px; background: var(--gold); color: var(--ink); } #flow-s { left: 140px; top: 780px; width: 320px; } #flow-b { left: 560px; top: 780px; width: 296px; font-size: 96px; padding: 26px 0; }
+      /* agreement */
+      #paper-c { left: 200px; top: 500px; width: 470px; height: 500px; background: #fbfaf5; color: #222; padding: 40px 40px; box-shadow: 0 24px 50px rgba(0,0,0,.45); } #paper-c h4 { font-size: 50px; margin-bottom: 34px; } #paper-c u { display: block; height: 14px; background: #c9c7bf; margin-bottom: 24px; } #paper-c svg { width: 270px; margin-top: 18px; } #paper-c path { stroke: #1b3fa8; stroke-width: 5; }
+      .stamp { font-size: 128px; line-height: 0.84; color: var(--red); border: 14px solid var(--red); padding: 22px 34px 26px; background: rgba(255,255,255,.94); text-align: center; }
+      #paper-s { left: 330px; top: 700px; } .stamp.ok { left: 200px; top: 510px; color: var(--go); border-color: var(--go); font-size: 150px; }
+      /* tick rows */
+      .row { left: 120px; top: 510px; display: flex; align-items: center; gap: 24px; background: var(--ink); font-size: 66px; padding: 14px 30px 14px 14px; white-space: nowrap; } .box { width: 78px; height: 78px; background: var(--go); padding: 14px; }
+      /* car title */
+      #title-b { left: 0; top: 530px; width: 1080px; height: 250px; background: var(--red); } #title-t { left: 120px; top: 505px; width: 768px; } #title-t strong { font-size: 270px; line-height: 0.86; text-shadow: 0 8px 0 var(--ink); white-space: nowrap; } #title-t small { font-size: 58px; margin-bottom: 4px; } #title-t span { position: absolute; right: 0; top: -14px; font-size: 80px; background: #fff; color: var(--ink); padding: 8px 20px; }
+      /* price */
+      #price-f { inset: 0; background: #fff; } .bill { top: -60px; display: block; }
+      /* stats */
+      .stat { left: 120px; top: 500px; background: var(--ink); border-bottom: 16px solid var(--red); padding: 24px 40px 18px; } .stat strong { display: flex; font-size: 230px; line-height: 210px; height: 210px; } #odo-c strong { font-size: 190px; } .reel { display: inline-block; height: 210px; overflow: hidden; } .reel > span { display: block; } .reel b { display: block; height: 210px; } .dig { width: 98px; text-align: center; } .stat sub { font-size: 70px; align-self: flex-end; line-height: 1; margin: 0 0 24px 16px; }
+      /* mods */
+      .chip { left: 120px; top: 490px; display: flex; align-items: center; background: var(--ink); } .chip em { background: var(--red); font-size: 110px; width: 110px; height: 124px; line-height: 118px; text-align: center; } .chip strong { font-size: 110px; padding: 0 20px 6px 26px; } .chip small { font-size: 46px; padding-right: 30px; line-height: 0.95; }
+      .focus i { position: absolute; width: 90px; height: 90px; border: 0 solid var(--red); } .focus i:nth-child(1) { left: 0; top: 0; border-width: 12px 0 0 12px; } .focus i:nth-child(2) { right: 0; top: 0; border-width: 12px 12px 0 0; } .focus i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 12px 12px; } .focus i:nth-child(4) { right: 0; bottom: 0; border-width: 0 12px 12px 0; }
+      /* night: masked so the burned-in caption stays readable */
+      #night { -webkit-mask-image: linear-gradient(transparent 480px, #000 700px); mask-image: linear-gradient(transparent 480px, #000 700px); }
+      #night-d { left: -1500px; top: -2000px; width: 3000px; height: 4000px; background: radial-gradient(circle at 50% 50%, rgba(2,3,10,0) 0, rgba(2,3,10,.15) 110px, rgba(2,3,10,.88) 420px); } #night-g { left: -450px; top: -450px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(255,20,50,.75) 0, rgba(255,0,40,.28) 32%, rgba(255,0,40,0) 68%); mix-blend-mode: screen; }
+      /* stock */
+      #stock-c strong { font-size: 170px; } #stock-r { display: flex; gap: 30px; margin-top: 22px; } #stock-r .car { width: 270px; } .stamp.sm { position: absolute; right: 22px; bottom: 26px; font-size: 100px; padding: 6px 20px 12px; border-width: 10px; }
+      #speed-l { inset: 0; } #speed-l path { stroke: #fff; }
+      /* end card */
+      #end-bg { inset: 0; background: var(--ink); } #end-bar { left: 0; top: 560px; width: 1080px; height: 264px; background: var(--red); } #end-t { left: 120px; top: 490px; width: 768px; } #end-t small { font-size: 60px; } #end-t h1 { font-size: 270px; line-height: 0.86; margin: 14px 0 40px; white-space: nowrap; } #end-t h2 { font-size: 176px; color: var(--gold); line-height: 0.9; } #end-t p { font-size: 56px; font-weight: 700; margin: 14px 0 44px; } #end-cta { display: inline-block; background: #fff; color: var(--ink); font-size: 66px; padding: 20px 30px 24px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="68.65" data-width="1080" data-height="1920">
+      <!-- FOOTAGE: cuts from assets/source.mp4, in edl.json order. Punch-ins move #cam, never the videos. -->
+      <div id="cam">
+      <video id="v-a" class="clip" data-start="0.000" data-duration="6.034" data-media-start="0.0" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-b" class="clip" data-start="6.034" data-duration="14.933" data-media-start="9.267" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-c" class="clip" data-start="20.967" data-duration="14.233" data-media-start="29.0" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-d" class="clip" data-start="35.200" data-duration="3.467" data-media-start="43.5" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-e" class="clip" data-start="38.667" data-duration="3.000" data-media-start="47.333" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-f" class="clip" data-start="41.667" data-duration="1.467" data-media-start="50.467" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-g" class="clip" data-start="43.134" data-duration="1.667" data-media-start="52.133" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-h" class="clip" data-start="44.801" data-duration="1.300" data-media-start="54.2" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-i" class="clip" data-start="46.101" data-duration="3.433" data-media-start="56.333" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-j" class="clip" data-start="49.534" data-duration="2.233" data-media-start="60.333" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-k" class="clip" data-start="51.767" data-duration="3.533" data-media-start="63.95" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-l" class="clip" data-start="55.300" data-duration="3.717" data-media-start="69.95" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      <video id="v-m" class="clip" data-start="59.017" data-duration="6.767" data-media-start="76.433" data-track-index="0" src="assets/source.mp4" muted playsinline preload="auto"></video>
+      </div>
+      <!-- MOTION GRAPHICS -->
+      <section id="hook" class="clip " data-start="0.000" data-duration="2.720" data-track-index="2" data-track-kind="graphics"><div class="big" id="hook-t"><span>SAMBUNG</span><span>BAYAR?</span></div><svg id="hook-x" viewBox="0 0 800 420"><path class="draw" pathLength="100" d="M20 330 L780 70"/></svg></section>
+      <section id="tease" class="clip " data-start="2.720" data-duration="1.230" data-track-index="2" data-track-kind="graphics"><div class="slab" id="tease-c" style="left:120px;top:520px"><small>HARGA TYPE R NI?</small><strong>TUNGGU.</strong></div></section>
+      <section id="fleet" class="clip " data-start="3.980" data-duration="1.960" data-track-index="2" data-track-kind="graphics"><div id="fleet-g"><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div></div></section>
+      <section id="why1" class="clip " data-start="6.367" data-duration="3.000" data-track-index="2" data-track-kind="graphics"><div class="slab why" id="why1-c"><em>1</em><div><small>SEBAB PERTAMA</small><strong>OWNER TAK<br>MAMPU BAYAR</strong></div></div><div class="mark" id="why1-x"><svg class="ic x" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M8 8 L32 32 M32 8 L8 32"/></svg></div></section>
+      <section id="why2" class="clip " data-start="9.467" data-duration="4.420" data-track-index="2" data-track-kind="graphics"><div class="slab why" id="why2-c"><em>2</em><div><small>PEMBELI PULA</small><strong>DOKUMEN<br>TAK CANTIK</strong></div></div><div class="mark" id="why2-x"><svg class="ic x" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M8 8 L32 32 M32 8 L8 32"/></svg></div></section>
+      <section id="flow" class="clip " data-start="15.167" data-duration="5.690" data-track-index="2" data-track-kind="graphics"><svg id="flow-l" viewBox="0 0 768 420"><path id="flow-p1" class="draw" pathLength="100" d="M384 110 C384 210 180 190 180 290"/><path id="flow-p2" class="draw" pathLength="100" d="M384 110 C384 210 588 190 588 290"/></svg>
+<div class="node" id="flow-d">DUIT DEPOSIT</div><div class="node" id="flow-s">SAMBUNG<br>BAYAR</div><div class="node" id="flow-b">B@NK</div></section>
+      <section id="paper" class="clip " data-start="22.417" data-duration="4.150" data-track-index="2" data-track-kind="graphics"><div id="paper-c"><h4>SURAT PERJANJIAN</h4><u style="width:86%"></u><u style="width:94%"></u><u style="width:70%"></u><u style="width:90%"></u><svg viewBox="0 0 260 80"><path class="draw" pathLength="100" d="M8 58 C30 -10 48 10 40 52 S70 20 88 44 S110 60 124 34 S150 26 160 48 S210 40 250 22"/></svg></div><div class="stamp" id="paper-s">RISIKO<br>SENDIRI</div></section>
+      <section id="check" class="clip " data-start="27.267" data-duration="2.200" data-track-index="2" data-track-kind="graphics"><div class="row" id="check-1"><span class="box"><svg class="ic" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M7 21 L16 31 L34 9"/></svg></span>DOKUMEN CANTIK</div><div class="row" id="check-2" style="top:640px"><span class="box"><svg class="ic" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M7 21 L16 31 L34 9"/></svg></span>DEPOSIT READY</div></section>
+      <section id="title" class="clip " data-start="29.817" data-duration="2.750" data-track-index="2" data-track-kind="graphics"><div id="title-b"></div><div id="title-t"><small>HONDA CIVIC</small><strong>TYPE R</strong><span>2023</span></div></section>
+      <section id="price" class="clip " data-start="32.567" data-duration="2.600" data-track-index="2" data-track-kind="graphics"><div id="price-f"></div><i class="bill" style="left:10px;background:#ffd23f;width:26px;height:14px"></i><i class="bill" style="left:207px;background:#fff;width:33px;height:19px"></i><i class="bill" style="left:404px;background:#e4002b;width:40px;height:24px"></i><i class="bill" style="left:601px;background:#ffd23f;width:47px;height:17px"></i><i class="bill" style="left:798px;background:#fff;width:32px;height:22px"></i><i class="bill" style="left:995px;background:#e4002b;width:39px;height:15px"></i><i class="bill" style="left:192px;background:#ffd23f;width:46px;height:20px"></i><i class="bill" style="left:389px;background:#fff;width:31px;height:25px"></i><i class="bill" style="left:586px;background:#e4002b;width:38px;height:18px"></i><i class="bill" style="left:783px;background:#ffd23f;width:45px;height:23px"></i><i class="bill" style="left:980px;background:#fff;width:30px;height:16px"></i><i class="bill" style="left:177px;background:#e4002b;width:37px;height:21px"></i><i class="bill" style="left:374px;background:#ffd23f;width:44px;height:14px"></i><i class="bill" style="left:571px;background:#fff;width:29px;height:19px"></i><i class="bill" style="left:768px;background:#e4002b;width:36px;height:24px"></i><i class="bill" style="left:965px;background:#ffd23f;width:43px;height:17px"></i><i class="bill" style="left:162px;background:#fff;width:28px;height:22px"></i><i class="bill" style="left:359px;background:#e4002b;width:35px;height:15px"></i><i class="bill" style="left:556px;background:#ffd23f;width:42px;height:20px"></i><i class="bill" style="left:753px;background:#fff;width:27px;height:25px"></i><i class="bill" style="left:950px;background:#e4002b;width:34px;height:18px"></i><i class="bill" style="left:147px;background:#ffd23f;width:41px;height:23px"></i><i class="bill" style="left:344px;background:#fff;width:26px;height:16px"></i><i class="bill" style="left:541px;background:#e4002b;width:33px;height:21px"></i><i class="bill" style="left:738px;background:#ffd23f;width:40px;height:14px"></i><i class="bill" style="left:935px;background:#fff;width:47px;height:19px"></i><i class="bill" style="left:132px;background:#e4002b;width:32px;height:24px"></i><i class="bill" style="left:329px;background:#ffd23f;width:39px;height:17px"></i><i class="bill" style="left:526px;background:#fff;width:46px;height:22px"></i><i class="bill" style="left:723px;background:#e4002b;width:31px;height:15px"></i><i class="bill" style="left:920px;background:#ffd23f;width:38px;height:20px"></i><i class="bill" style="left:117px;background:#fff;width:45px;height:25px"></i><i class="bill" style="left:314px;background:#e4002b;width:30px;height:18px"></i><i class="bill" style="left:511px;background:#ffd23f;width:37px;height:23px"></i></section>
+      <section id="noacc" class="clip " data-start="35.800" data-duration="1.100" data-track-index="2" data-track-kind="graphics"><div class="stamp ok" id="noacc-s">BUKAN<br>ACCID3NT</div></section>
+      <section id="grade" class="clip " data-start="37.500" data-duration="1.160" data-track-index="2" data-track-kind="graphics"><div class="stat" id="grade-c"><small>GRED</small><strong><span class="reel"><span id="grade-a"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b></span></span>.<span class="reel"><span id="grade-b"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></span></span></strong></div></section>
+      <section id="odo" class="clip " data-start="38.734" data-duration="1.650" data-track-index="2" data-track-kind="graphics"><div class="stat" id="odo-c"><small>MILEAGE</small><strong><span class="reel dig"><span id="odo-0"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></span></span><span class="reel dig"><span id="odo-1"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></span></span>,<span class="reel dig"><span id="odo-2"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></span></span><span class="reel dig"><span id="odo-3"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></span></span><span class="reel dig"><span id="odo-4"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></span></span><sub>KM</sub></strong></div></section>
+      <section id="mod1" class="clip " data-start="41.680" data-duration="1.450" data-track-index="2" data-track-kind="graphics"><div class="chip" id="mod1-c"><em>1</em><strong>SPOON</strong><small>SIDE MIRROR</small></div><div class="focus" id="mod1-f" style="left:225px;top:640px;width:760px;height:720px"><i></i><i></i><i></i><i></i></div></section>
+      <section id="mod2" class="clip " data-start="43.141" data-duration="1.660" data-track-index="2" data-track-kind="graphics"><div class="chip" id="mod2-c"><em>2</em><strong>SPOON</strong><small>REAR VIEW</small></div></section>
+      <section id="mod3" class="clip " data-start="44.801" data-duration="1.300" data-track-index="2" data-track-kind="graphics"><div class="chip" id="mod3-c"><em>3</em><strong>YUPITERU</strong><small>METER</small></div><div class="focus" id="mod3-f" style="left:205px;top:650px;width:720px;height:480px"><i></i><i></i><i></i><i></i></div></section>
+      <section id="mod4" class="clip " data-start="46.718" data-duration="2.750" data-track-index="2" data-track-kind="graphics"><div class="chip" id="mod4-c"><em>4</em><strong>CARBON</strong><small>JALUR MERAH</small></div></section>
+      <section id="night" class="clip " data-start="54.100" data-duration="1.150" data-track-index="2" data-track-kind="graphics"><div id="night-d"></div><div id="night-g"></div></section>
+      <section id="stock" class="clip " data-start="56.350" data-duration="2.460" data-track-index="2" data-track-kind="graphics"><div class="slab" id="stock-c"><small>TINGGAL</small><strong>1 UNIT</strong><div id="stock-r"><div class="car on"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div><div class="car" id="stock-2"><svg viewBox="0 0 120 50"><path d="M4 36 L6 25 Q8 21 16 20 L34 17 L50 7 Q53 5 60 5 L82 5 Q90 5 96 11 L104 18 Q114 19 115 25 L116 36 Q116 39 112 39 L104 39 A10 10 0 0 0 84 39 L38 39 A10 10 0 0 0 18 39 L8 39 Q4 39 4 36Z"/><path class="win" d="M42 17 L54 9 L68 9 L68 17Z M72 9 L82 9 Q87 9 91 13 L95 17 L72 17Z"/><circle cx="28" cy="40" r="7.5"/><circle cx="94" cy="40" r="7.5"/></svg></div></div><div class="stamp sm" id="stock-s">S0LD</div></div></section>
+      <section id="speed" class="clip " data-start="59.034" data-duration="1.550" data-track-index="2" data-track-kind="graphics"><svg id="speed-l" viewBox="0 0 1080 1920"><path class="draw" pathLength="100" d="M1690 960 L1100 960" stroke-width="8"/><path class="draw" pathLength="100" d="M1576 1524 L1090 1329" stroke-width="15"/><path class="draw" pathLength="100" d="M1257 1977 L951 1664" stroke-width="22"/><path class="draw" pathLength="100" d="M795 2228 L664 1886" stroke-width="8"/><path class="draw" pathLength="100" d="M283 2227 L404 1740" stroke-width="15"/><path class="draw" pathLength="100" d="M-178 1976 L128 1624" stroke-width="22"/><path class="draw" pathLength="100" d="M-497 1523 L35 1350" stroke-width="8"/><path class="draw" pathLength="100" d="M-610 958 L-70 959" stroke-width="15"/><path class="draw" pathLength="100" d="M-495 394 L-54 612" stroke-width="22"/><path class="draw" pathLength="100" d="M-175 -58 L192 294" stroke-width="8"/><path class="draw" pathLength="100" d="M286 -308 L405 82" stroke-width="15"/><path class="draw" pathLength="100" d="M798 -307 L688 34" stroke-width="22"/><path class="draw" pathLength="100" d="M1259 -54 L890 336" stroke-width="8"/><path class="draw" pathLength="100" d="M1577 399 L1090 593" stroke-width="15"/></svg></section>
+      <section id="perks" class="clip " data-start="60.634" data-duration="3.570" data-track-index="2" data-track-kind="graphics"><div class="row" id="perk-1" style="top:510px"><span class="box"><svg class="ic" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M7 21 L16 31 L34 9"/></svg></span>WARRANTY 10 TAHUN</div><div class="row" id="perk-2" style="top:632px"><span class="box"><svg class="ic" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M7 21 L16 31 L34 9"/></svg></span>PAYSLIP SG BOLEH</div><div class="row" id="perk-3" style="top:754px"><span class="box"><svg class="ic" viewBox="0 0 40 40"><path class="draw" pathLength="100" d="M7 21 L16 31 L34 9"/></svg></span>KERJA SG BOLEH</div></section>
+      <section id="rozy" class="clip " data-start="64.634" data-duration="1.150" data-track-index="2" data-track-kind="graphics"><div class="slab" id="rozy-c" style="left:120px;top:520px"><small>BERMINAT?</small><strong>ROGER ROZY</strong></div></section>
+      <section id="end" class="clip " data-start="65.784" data-duration="2.866" data-track-index="2" data-track-kind="graphics"><div id="end-bg"></div><div id="end-bar"></div><div id="end-t"><small>HONDA CIVIC</small><h1>TYPE R</h1><h2>RM218,800</h2><p>2023 · GRED 4.5 · 17,000 KM</p><div id="end-cta">BERMINAT? ROGER ROZY</div></div></section>
+      <!-- SOUND -->
+      <audio id="voice" data-start="0" data-duration="66.050" data-volume="1" data-track-index="10" src="assets/voice.wav"></audio>
+      <audio id="sfx-01-impact-bass-1" data-start="2.050" data-duration="1.900" data-media-start="0.05" data-volume="0.75" data-fade-out="0.08" data-track-index="11" src="assets/sfx/impact-bass-1.mp3"></audio>
+      <audio id="sfx-02-whoosh-short" data-start="2.750" data-duration="0.440" data-media-start="0.13" data-volume="0.35" data-fade-out="0.08" data-track-index="12" src="assets/sfx/whoosh-short.mp3"></audio>
+      <audio id="sfx-03-pop" data-start="4.070" data-duration="0.600" data-media-start="0.11" data-volume="0.38" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-04-pop" data-start="4.320" data-duration="0.600" data-media-start="0.11" data-volume="0.35" data-fade-out="0.08" data-track-index="12" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-05-pop" data-start="4.570" data-duration="0.600" data-media-start="0.11" data-volume="0.32" data-fade-out="0.08" data-track-index="13" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-06-pop" data-start="4.820" data-duration="0.600" data-media-start="0.11" data-volume="0.29000000000000004" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-07-pop" data-start="5.070" data-duration="0.600" data-media-start="0.11" data-volume="0.26" data-fade-out="0.08" data-track-index="12" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-08-pop" data-start="5.330" data-duration="0.600" data-media-start="0.11" data-volume="0.23" data-fade-out="0.08" data-track-index="13" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-09-whoosh" data-start="6.527" data-duration="0.440" data-media-start="0.13" data-volume="0.3" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="sfx-10-error" data-start="8.007" data-duration="0.950" data-media-start="0.6" data-volume="1.6" data-fade-out="0.08" data-track-index="11" src="assets/sfx/error.mp3"></audio>
+      <audio id="sfx-11-whoosh-short" data-start="9.617" data-duration="0.440" data-media-start="0.13" data-volume="0.3" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh-short.mp3"></audio>
+      <audio id="sfx-12-error" data-start="12.057" data-duration="0.950" data-media-start="0.6" data-volume="1.6" data-fade-out="0.08" data-track-index="11" src="assets/sfx/error.mp3"></audio>
+      <audio id="sfx-13-pop" data-start="15.317" data-duration="0.600" data-media-start="0.11" data-volume="0.4" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-14-pop" data-start="17.297" data-duration="0.600" data-media-start="0.11" data-volume="0.45" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-15-whoosh-short" data-start="18.577" data-duration="0.440" data-media-start="0.13" data-volume="0.28" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh-short.mp3"></audio>
+      <audio id="sfx-16-chime" data-start="20.247" data-duration="2.000" data-media-start="0.41" data-volume="0.6" data-fade-out="0.08" data-track-index="11" src="assets/sfx/chime.mp3"></audio>
+      <audio id="sfx-17-whoosh" data-start="22.587" data-duration="0.440" data-media-start="0.13" data-volume="0.3" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="sfx-18-impact-bass-1" data-start="24.197" data-duration="1.900" data-media-start="0.05" data-volume="0.6" data-fade-out="0.08" data-track-index="11" src="assets/sfx/impact-bass-1.mp3"></audio>
+      <audio id="sfx-19-click" data-start="28.017" data-duration="0.300" data-media-start="0.05" data-volume="0.8" data-fade-out="0.08" data-track-index="11" src="assets/sfx/click.mp3"></audio>
+      <audio id="sfx-20-click" data-start="28.997" data-duration="0.300" data-media-start="0.05" data-volume="0.8" data-fade-out="0.08" data-track-index="11" src="assets/sfx/click.mp3"></audio>
+      <audio id="sfx-21-riser" data-start="29.114" data-duration="3.600" data-media-start="0" data-volume="0.22" data-fade-out="0.08" data-track-index="12" src="assets/sfx/riser.mp3"></audio>
+      <audio id="sfx-22-whoosh" data-start="29.917" data-duration="0.440" data-media-start="0.13" data-volume="0.35" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="sfx-23-impact-bass-2" data-start="32.664" data-duration="2.300" data-media-start="0.02" data-volume="0.85" data-fade-out="0.08" data-track-index="11" src="assets/sfx/impact-bass-2.mp3"></audio>
+      <audio id="sfx-24-sparkle" data-start="32.747" data-duration="1.700" data-media-start="0.02" data-volume="0.3" data-fade-out="0.08" data-track-index="12" src="assets/sfx/sparkle.mp3"></audio>
+      <audio id="sfx-25-impact-bass-1" data-start="36.080" data-duration="1.900" data-media-start="0.05" data-volume="0.5" data-fade-out="0.08" data-track-index="11" src="assets/sfx/impact-bass-1.mp3"></audio>
+      <audio id="sfx-26-typing" data-start="37.680" data-duration="0.750" data-media-start="0.45" data-volume="0.5" data-fade-out="0.08" data-track-index="12" src="assets/sfx/typing.mp3"></audio>
+      <audio id="sfx-27-ping" data-start="38.430" data-duration="1.000" data-media-start="0.32" data-volume="0.55" data-fade-out="0.08" data-track-index="11" src="assets/sfx/ping.mp3"></audio>
+      <audio id="sfx-28-typing" data-start="39.114" data-duration="0.900" data-media-start="0.45" data-volume="0.5" data-fade-out="0.08" data-track-index="12" src="assets/sfx/typing.mp3"></audio>
+      <audio id="sfx-29-ping" data-start="39.964" data-duration="1.000" data-media-start="0.32" data-volume="0.5" data-fade-out="0.08" data-track-index="11" src="assets/sfx/ping.mp3"></audio>
+      <audio id="sfx-30-whoosh" data-start="41.710" data-duration="0.440" data-media-start="0.13" data-volume="0.35" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="sfx-31-whoosh-short" data-start="43.171" data-duration="0.440" data-media-start="0.13" data-volume="0.35" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh-short.mp3"></audio>
+      <audio id="sfx-32-whoosh" data-start="44.841" data-duration="0.440" data-media-start="0.13" data-volume="0.35" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="sfx-33-pop" data-start="46.888" data-duration="0.600" data-media-start="0.11" data-volume="0.4" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-34-sparkle" data-start="54.650" data-duration="1.700" data-media-start="0.02" data-volume="0.35" data-fade-out="0.08" data-track-index="11" src="assets/sfx/sparkle.mp3"></audio>
+      <audio id="sfx-35-pop" data-start="56.520" data-duration="0.600" data-media-start="0.11" data-volume="0.45" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-36-pop" data-start="57.500" data-duration="0.600" data-media-start="0.11" data-volume="0.4" data-fade-out="0.08" data-track-index="11" src="assets/sfx/pop.mp3"></audio>
+      <audio id="sfx-37-impact-bass-1" data-start="58.560" data-duration="1.900" data-media-start="0.05" data-volume="0.6" data-fade-out="0.08" data-track-index="11" src="assets/sfx/impact-bass-1.mp3"></audio>
+      <audio id="sfx-38-whoosh" data-start="59.214" data-duration="0.440" data-media-start="0.13" data-volume="0.4" data-fade-out="0.08" data-track-index="12" src="assets/sfx/whoosh.mp3"></audio>
+      <audio id="sfx-39-click" data-start="61.124" data-duration="0.300" data-media-start="0.05" data-volume="0.8" data-fade-out="0.08" data-track-index="11" src="assets/sfx/click.mp3"></audio>
+      <audio id="sfx-40-click" data-start="62.584" data-duration="0.300" data-media-start="0.05" data-volume="0.8" data-fade-out="0.08" data-track-index="11" src="assets/sfx/click.mp3"></audio>
+      <audio id="sfx-41-click" data-start="63.604" data-duration="0.300" data-media-start="0.05" data-volume="0.8" data-fade-out="0.08" data-track-index="11" src="assets/sfx/click.mp3"></audio>
+      <audio id="sfx-42-whoosh-short" data-start="64.724" data-duration="0.440" data-media-start="0.13" data-volume="0.3" data-fade-out="0.08" data-track-index="11" src="assets/sfx/whoosh-short.mp3"></audio>
+      <audio id="sfx-43-impact-bass-2" data-start="65.814" data-duration="2.300" data-media-start="0.02" data-volume="0.7" data-fade-out="0.08" data-track-index="11" src="assets/sfx/impact-bass-2.mp3"></audio>
+      <audio id="sfx-44-notification" data-start="66.530" data-duration="1.600" data-media-start="0.08" data-volume="0.45" data-fade-out="0.08" data-track-index="12" src="assets/sfx/notification.mp3"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // helpers: every time below is a second on the edited timeline
+      const slam = (el, t) => tl.fromTo(el, { scale: 1.7, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: -7, duration: 0.2, ease: "power4.in" }, t - 0.2);
+      const slide = (el, t, x = -900) => tl.fromTo(el, { x }, { x: 0, duration: 0.32, ease: "power4.out" }, t);
+      const pop = (el, t) => tl.fromTo(el, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.2)" }, t);
+      const draw = (el, t, d = 0.25) => tl.to(el, { strokeDashoffset: 0, duration: d, ease: "power2.out", autoRound: false }, t);
+      const leave = (el, t) => tl.to(el, { x: 1100, duration: 0.2, ease: "power3.in" }, t);
+      const cam = (t, scale, d = 0) => (d ? tl.to("#cam", { scale, duration: d, ease: "power2.inOut" }, t) : tl.set("#cam", { scale }, t));
+      const kick = (t, by = 1.1, d = 0.3) => tl.fromTo("#cam", { scale: by }, { scale: 1, duration: d, ease: "power3.out", immediateRender: false }, t);
+      const shake = (t, a = 14) => tl.to("#cam", { keyframes: { x: [0, -a, a * 0.8, -a * 0.5, a * 0.3, 0], y: [0, a * 0.6, -a * 0.6, a * 0.3, 0, 0] }, duration: 0.3, ease: "none" }, t);
+
+      // HOOK: headline is on frame 0, struck out on "apa pasal"
+      cam(0, 1); cam(0.05, 1.05, 1.9);
+      tl.fromTo("#hook-t", { scale: 1.08 }, { scale: 1, duration: 0.25, ease: "power3.out", transformOrigin: "0% 50%" }, 0);
+      draw("#hook-x path", 2.0, 0.14); shake(2.08, 22);
+      leave("#hook-t", 2.52); leave("#hook-x", 2.52);
+      cam(2.72, 1.05); cam(2.75, 1, 0.3);
+      slide("#tease-c", 2.74); leave("#tease-c", 3.74);
+      tl.fromTo("#fleet-g .car", { scale: 0 }, { scale: 1, duration: 0.24, ease: "back.out(2)", stagger: 0.115 }, 4.02);
+
+      // SEBAB 1 / SEBAB 2
+      kick(6.037, 1.07, 0.35);
+      slide("#why1-c", 6.497); pop("#why1-x", 7.867); draw("#why1-x path", 7.967, 0.2); leave(["#why1-c", "#why1-x"], 9.147);
+      slide("#why2-c", 9.587); pop("#why2-x", 11.917); draw("#why2-x path", 12.027, 0.2); leave(["#why2-c", "#why2-x"], 13.667);
+
+      // DEPOSIT: same money, better road
+      pop("#flow-s", 15.287); pop("#flow-d", 17.267); draw("#flow-p1", 17.317, 0.4);
+      draw("#flow-p2", 19.417, 0.6); tl.to("#flow-p1", { opacity: 0.35, duration: 0.3 }, 19.417); tl.to("#flow-s", { opacity: 0.55, duration: 0.3 }, 19.417);
+      pop("#flow-b", 19.967); tl.to("#flow-b", { backgroundColor: "#17b26a", scale: 1.12, duration: 0.18 }, 20.217);
+
+      // SURAT HITAM PUTIH
+      kick(20.967, 1.07, 0.35);
+      tl.fromTo("#paper-c", { y: 1500, rotation: 14 }, { y: 0, rotation: -4, duration: 0.42, ease: "power3.out" }, 22.467); draw("#paper-c path", 22.917, 0.5);
+      slam("#paper-s", 24.167); shake(24.167, 16);
+      tl.to(["#paper-c", "#paper-s"], { y: 1700, duration: 0.25, ease: "power3.in" }, 26.297);
+
+      // LAYAK?
+      slide("#check-1", 27.327); draw("#check-1 path", 27.987, 0.16); slide("#check-2", 28.447); draw("#check-2 path", 28.967, 0.16); leave(["#check-1", "#check-2"], 29.257);
+
+      // THE CAR, THEN THE PRICE
+      tl.fromTo("#title-b", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power4.out", transformOrigin: "0% 50%" }, 29.887); slide("#title-t", 29.967); tl.fromTo("#title-t span", { scale: 0 }, { scale: 1, duration: 0.25, ease: "back.out(2)" }, 30.587);
+      tl.to("#title-t", { x: 1100, duration: 0.22, ease: "power3.in" }, 32.327); tl.to("#title-b", { x: 1100, duration: 0.22, ease: "power3.in" }, 32.347);
+      cam(31.467, 1.09, 1.12);
+      cam(32.627, 1); kick(32.634, 1.14, 0.5);
+      tl.fromTo("#price-f", { opacity: 0 }, { opacity: 0.9, duration: 0.04 }, 32.607); tl.to("#price-f", { opacity: 0, duration: 0.35, ease: "power2.out" }, 32.667);
+      gsap.utils.toArray(".bill").forEach((el, i) => tl.fromTo(el, { y: 0, rotation: i * 41, x: 0 }, { y: 2050, rotation: i * 41 + 420 + (i % 4) * 90, x: ((i % 5) - 2) * 50, duration: 1.35 + (i % 6) * 0.13, ease: "power1.in" }, 32.634 + (i % 9) * 0.045));
+
+      // PROOF
+      kick(35.2, 1.07, 0.35); slam("#noacc-s", 36.05); shake(36.05, 12); tl.to("#noacc-s", { scale: 0, duration: 0.14, ease: "power2.in" }, 36.76);
+      slide("#grade-c", 37.55); tl.fromTo("#grade-a", { y: 0 }, { y: -840, duration: 0.7, ease: "power3.out" }, 37.7); tl.fromTo("#grade-b", { y: 0 }, { y: -3150, duration: 0.72, ease: "power3.out" }, 37.7);
+      kick(38.674, 1.07, 0.35);
+      slide("#odo-c", 38.754); [0, 11, 17, 20, 20].forEach((n, i) => tl.fromTo("#odo-" + i, { y: 0 }, { y: -210 * [1, 17, 10, 20, 20][i], duration: 0.72 + i * 0.05, ease: "power3.out" }, 39.034)); leave("#odo-c", 40.174);
+      cam(40.634, 1.06, 0.8);
+
+      // MODS: one numbered chip per part
+      kick(41.67, 1.18); slide("#mod1-c", 41.75); tl.fromTo("#mod1-f", { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" }, 41.8);
+      kick(43.141, 1.18); slide("#mod2-c", 43.251);
+      kick(44.801, 1.18); slide("#mod3-c", 44.881); tl.fromTo("#mod3-f", { scale: 1.35, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "power3.out" }, 44.951);
+      slide("#mod4-c", 46.798); leave("#mod4-c", 49.218);
+      kick(49.541, 1.1);
+      kick(51.77, 1.1);
+
+      // LAMPU: dim on "malam", glow on "terang". The light follows the sill plate.
+      [[54.1, 690, 1310, 0], [54.4, 700, 1360, 0.3], [54.6, 620, 1332, 0.2], [54.8, 640, 1408, 0.2], [55.0, 520, 1540, 0.2], [55.2, 480, 1600, 0.2]].forEach(([t, x, y, d]) =>
+        d ? tl.to(["#night-d", "#night-g"], { x, y, duration: d, ease: "none" }, t - d) : tl.set(["#night-d", "#night-g"], { x, y }, t));
+      tl.fromTo("#night-d", { opacity: 0 }, { opacity: 1, duration: 0.18 }, 54.24);
+      tl.fromTo("#night-g", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 54.6); tl.to("#night-g", { opacity: 0.65, duration: 0.14, yoyo: true, repeat: 3 }, 54.73);
+
+      // STOCK
+      slide("#stock-c", 56.37); tl.fromTo("#stock-2", { scale: 0 }, { scale: 1, duration: 0.25, ease: "back.out(2)" }, 57.43); slam("#stock-s", 58.53); tl.to("#stock-2", { opacity: 0.3, duration: 0.12 }, 58.53); shake(58.53, 12);
+
+      // SIAPA CEPAT
+      kick(59.024, 1.1); draw("#speed-l path", 59.184, 0.18); tl.to("#speed-l path", { strokeDashoffset: -110, duration: 0.3, ease: "power2.in", autoRound: false }, 59.634);
+      cam(59.534, 1.06, 0.8); cam(60.584, 1.06); cam(60.614, 1, 0.3);
+
+      // PERKS
+      slide("#perk-1", 60.734); draw("#perk-1 path", 61.094, 0.16); slide("#perk-2", 61.754); draw("#perk-2 path", 62.554, 0.16); slide("#perk-3", 62.874); draw("#perk-3 path", 63.574, 0.16); leave(["#perk-1", "#perk-2", "#perk-3"], 64.004);
+      slide("#rozy-c", 64.694);
+
+      // END CARD: the hand covers the lens, the card takes over
+      const E = 65.784;
+      tl.fromTo("#end-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power4.out", transformOrigin: "0% 50%" }, E + 0.02);
+      slide("#end-t small", E + 0.05); slide("#end-t h1", E + 0.08);
+      tl.fromTo("#end-t h2", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: "power4.in", transformOrigin: "0% 50%" }, E + 0.25);
+      tl.fromTo("#end-t p", { opacity: 0 }, { opacity: 1, duration: 0.2 }, E + 0.5);
+      tl.fromTo("#end-cta", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2)", transformOrigin: "0% 50%" }, E + 0.62);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
