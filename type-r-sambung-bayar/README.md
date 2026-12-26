@@ -1,6 +1,6 @@
 # Type R – jangan sambung bayar (9:16, HyperFrames)
 
-- `index.html` – composition: footage cuts, motion graphics, sound effects
+- `index.html` – the composition, built by `python3 scripts/gen.py` (scenes and sounds in `gen.py`, look in `style.css`, motion in `anim.js`); do not edit it by hand
 - `edl.json` – cut list, seconds in the raw footage
 - `transcript.json` – word timings on the raw footage
 
