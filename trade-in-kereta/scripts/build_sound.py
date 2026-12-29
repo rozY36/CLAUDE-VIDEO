@@ -47,5 +47,6 @@ for a,n,ms,d,g in C['sfx']:
     y=K[n][int(ms*R):int((ms+d)*R)].copy(); f=min(960,len(y)//3); y[-f:]*=np.linspace(1,0,f); put(fxs,y,a,g)
 M+=fxs; r=subprocess.run(['ffmpeg','-v','error','-i',str(P/'assets/music.mp3'),'-ac','2','-ar',str(R),'-f','s16le','-'],capture_output=True,check=True).stdout; mu=np.frombuffer(r,'<i2').reshape(-1,2)/32768; ST=np.stack([M[:N],M[:N]],1); q=min(N,len(mu)); ST[:q]+=mu[:q]; wav(TMP/'mix.wav',ST*.94); (P/'preview').mkdir(exist_ok=True)
 subprocess.run(['ffmpeg','-v','error','-y','-i',str(TMP/'mix.wav'),'-af','alimiter=limit=0.8:level=0','-ac','2','-b:a','160k',str(P/'preview/mix.mp3')],check=True)
+(P/'renders').mkdir(exist_ok=True); subprocess.run(['ffmpeg','-v','error','-y','-i',str(TMP/'mix.wav'),'-af','alimiter=limit=0.8:level=0','-ar','48000','-ac','2','-c:a','aac','-b:a','256k',str(P/'renders/audio.m4a')],check=True)  # sound of the final file
 h=R//4; rms=lambda x:20*np.log10(np.sqrt((x[:len(x)//h*h].reshape(-1,h)**2).mean(1))+1e-6); a,bb=rms(v[:N]),rms(fxs[:N]); m=a>-30
 print('voice above effects, dB: median',round(float(np.median((a-bb)[m])),1),' worst quarter-seconds:',[(round(i*.25,2),round(float(a[i]-bb[i]),1)) for i in np.where(m)[0][np.argsort((a-bb)[m])[:12]]])

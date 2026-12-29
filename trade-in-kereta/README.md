@@ -1,6 +1,6 @@
 # Trade-in kereta: 3 contoh (9:16, HyperFrames)
 
-Kartun penuh dari awal sampai habis; raw footage dipakai untuk suara sahaja. Belum dirender.
+Kartun penuh dari awal sampai habis; raw footage dipakai untuk suara sahaja. Diluluskan dan dirender Dis 2026.
 
 - `scripts/scenes.py`: 52 scene (gambar, gerakan, bunyi). Masa = saat dalam raw.
 - `scripts/kit3.py`: watak, kereta, latar dan prop sebagai gambar 3D (`kit.py`: asas SVG). `scripts/anim.js`: gerakan, peralihan, kapsyen. `scripts/style.css`: rupa kapsyen.
