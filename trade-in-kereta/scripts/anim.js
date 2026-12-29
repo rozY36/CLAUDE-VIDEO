@@ -23,8 +23,10 @@ const mv = (id, t, p, d = 0.28, ease = "back.out(1.6)") => Object.entries(p).for
 const wag = (id, k, t0, t1, a, b, d = 0.2) => { const n = Math.max(1, Math.round((t1 - t0) / d)); tl.fromTo(`#${id}-${k}`, { rotation: a * SGN[k] }, { rotation: b * SGN[k], duration: d, repeat: n, yoyo: true, ease: "sine.inOut", immediateRender: false }, t0); };
 const FACES = ["smile", "grin", "shock", "sad", "think", "angry", "talk"];
 const face = (id, f, t) => FACES.forEach((n) => { if ($(`#${id}-${n}`)) tl.set(`#${id}-${n}`, { opacity: n === f ? 1 : 0 }, t); });
-const talk = (id, t0, t1) => { face(id, "talk", t0); let last = -1; for (let i = Math.ceil(t0 * 12); i < t1 * 12; i++) { const v = 0.12 + 1.05 * (ENV[i] || 0) * (i % 2 ? 0.72 : 1); if (Math.abs(v - last) > 0.1) tl.set(`#${id}-m`, { scaleY: v, scaleX: 1.12 - v * 0.2 }, i / 12), (last = v); } };
-const drive = (id, t, from, d = 0.8, turns = 3, ease = "power3.out") => { tl.fromTo("#" + id, { x: from }, { x: 0, duration: d, ease }, t); $$(`#${id}-w1,#${id}-w2`).forEach((w) => tl.fromTo(w, { rotation: 360 * turns }, { rotation: 0, duration: d, ease }, t)); tl.to(`#${id}-b`, { keyframes: { y: [0, 6, -4, 0] }, duration: 0.3 }, t + d * 0.8); };
+// the head bounces with the voice (the photo itself is not changed)
+const talk = (id, t0, t1) => { face(id, "talk", t0); for (let i = Math.ceil(t0 * 12); i < t1 * 12 - 1; i++) { const v = (ENV[i] || 0) * (i % 2 ? 0.45 : 1); tl.to(`#${id}-nod`, { y: -13 * v, scaleY: 1 + 0.05 * v, scaleX: 1 - 0.02 * v, duration: 1 / 12, ease: "sine.inOut" }, i / 12); } tl.to(`#${id}-nod`, { y: 0, scaleY: 1, scaleX: 1, duration: 0.1 }, t1); };
+// cars always drive in nose first
+const drive = (id, t, from, d = 0.8, turns = 3, ease = "power3.out") => { const f = +$("#" + id).dataset.face || 1; tl.fromTo("#" + id, { x: -f * Math.max(1000, Math.abs(from)) }, { x: 0, duration: d, ease }, t); tl.to(`#${id}-b`, { keyframes: { y: [0, 7, -5, 0], rotation: [0, f * 1.6, -f * 0.6, 0] }, duration: 0.36 }, t + d * 0.72); };
 const roll = (id, t0, t1, x, turns = 3) => { tl.to("#" + id, { x, duration: t1 - t0, ease: "none" }, t0); $$(`#${id}-w1,#${id}-w2`).forEach((w) => tl.to(w, { rotation: -360 * turns, duration: t1 - t0, ease: "none" }, t0)); };
 const lamp = (id, t) => tl.to(`#${id}-lamp`, { keyframes: { opacity: [0, 1, 0.1, 1, 0.75] }, duration: 0.45, ease: "none" }, t);
 const rm = (n) => "RM" + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ",");
@@ -37,6 +39,7 @@ const poof = (id, t) => { tl.fromTo("#" + id, { scale: 0, opacity: 1, rotation: 
 [$SCENES].forEach(([id, a, b, tr, prev], i) => {
   const w = "#" + id + " .w", p = prev && "#" + prev + " .w", d = 0.28;
   tl.fromTo(`#${id}-dr`, { scale: 1.0, svgOrigin: "540 900" }, { scale: 1 + Math.min(0.1, 0.022 * (b - a)), svgOrigin: "540 900", duration: b - a, ease: "none" }, a);
+  if ($(`#${id} [id$="-bg"]`)) tl.fromTo(`#${id} [id$="-bg"]`, { scale: 1.05, x: i % 2 ? 12 : -12 }, { scale: 1.05 - Math.min(0.045, 0.012 * (b - a)), x: i % 2 ? -12 : 12, duration: b - a, ease: "none" }, a); // the set moves less than what stands in front of it
   if ($(`#${id} [id$="-cl"]`)) tl.fromTo(`#${id} [id$="-cl"]`, { x: 26 }, { x: -46, duration: b - a, ease: "none" }, a);
   if (tr === "whip" || tr === "whipr") { const s = tr === "whip" ? 1 : -1; tl.fromTo(w, { x: 1080 * s, skewX: -10 * s }, { x: 0, skewX: 0, duration: d, ease: "power3.out" }, a); if (p) tl.fromTo(p, { x: 0 }, { x: -520 * s, duration: d, ease: "power2.out", immediateRender: false }, a); tl.fromTo("#streak", { opacity: 0.85, x: 300 * s }, { opacity: 0, x: -500 * s, duration: 0.3, ease: "none", immediateRender: false }, a); }
   if (tr === "up") { tl.fromTo(w, { y: 1920 }, { y: 0, duration: d + 0.04, ease: "power3.out" }, a); if (p) tl.fromTo(p, { y: 0 }, { y: -700, duration: d, ease: "power2.out", immediateRender: false }, a); }
@@ -45,7 +48,7 @@ const poof = (id, t) => { tl.fromTo("#" + id, { scale: 0, opacity: 1, rotation: 
   if (tr === "iris") tl.fromTo(w, { clipPath: "circle(0px at 540px 860px)" }, { clipPath: "circle(1200px at 540px 860px)", duration: 0.36, ease: "power2.in" }, a);
 });
 // every character breathes and blinks
-[$PEOPLE].forEach(([id, a, b], k) => { osc(`#${id}-top`, a, b, { y: -7 }, 0.55); for (let t = a + 0.7 + (k % 5) * 0.23; t < b - 0.1; t += 2.3) tl.set(`#${id}-lid`, { opacity: 1 }, t), tl.set(`#${id}-lid`, { opacity: 0 }, t + 0.09); });
+[$PEOPLE].forEach(([id, a, b], k) => { osc(`#${id}-top`, a, b, { y: -7 }, 0.55); for (let t = a + 0.7 + (k % 5) * 0.23; t < b - 0.1; t += 2.3) { if ($(`#${id}-lid`)) tl.set(`#${id}-lid`, { opacity: 1 }, t), tl.set(`#${id}-lid`, { opacity: 0 }, t + 0.09); } });
 // louder words push the whole picture, by as much as the voice does
 [$HITS].forEach(([t, e]) => { tl.to("#world", { scale: 1 + 0.045 * e, duration: 0.08, ease: "power2.out" }, t); tl.to("#world", { scale: 1, duration: 0.26, ease: "power2.inOut" }, t + 0.09); });
 // CAPTIONS: the spoken word turns yellow; loud words jump, quiet words stay small

@@ -2,7 +2,7 @@
 Times in scenes.py are seconds in the RAW voice recording; o() and @12.34 turn them into seconds on the edited timeline."""
 import json,re,sys,pathlib
 H=pathlib.Path(__file__).resolve().parent; P=H.parent; sys.path.insert(0,str(H))
-from kit import DEFS,VIG
+from kit3 import DEFS,VIG,NEED
 D=json.load(open(P/'edl.json')); E=D['segments']; VO=D['duration']; END=round(VO+1.6,2)
 def o(x):
     for s in E:
@@ -59,6 +59,8 @@ json.dump(dict(sfx=sfx,end=END),open(P/'cues.json','w'))
 json.dump([[round(o(t),2),n] for t,n in ((0,'Mula'),(20.64,'Contoh 1'),(43.22,'Tak boleh!'),(62.88,'Contoh 2'),(82.5,'Dapat cash'),(97,'Contoh 3'),(117.34,'Rumusan'),(126.56,'Cara hantar'),(139.95,'Susut nilai'),(154.15,'Kereta recon'),(165.3,'Penutup'))],open(P/'chapters.json','w'))
 prel=(H/'anim.js').read_text().replace('$ENV',json.dumps(W['env12'])).replace('$SCENES',', '.join(meta)).replace('$PEOPLE',', '.join(ppl)).replace('$HITS',', '.join(hits))
 nl='\n'
+json.dump(NEED,open(P/'assets/3d/manifest.json','w'),indent=0)
+PICS=sorted(set(re.findall(r'assets/3d/[\w.-]+\.webp',''.join(sec))))
 (P/'index.html').write_text(f'''<!doctype html>
 <html lang="ms">
 <head>
@@ -88,6 +90,8 @@ nl='\n'
 tl.set("#root", {{ "--end": 1 }}, {END});
 window.__timelines = window.__timelines || {{}};
 window.__timelines["main"] = tl;
+// every picture is decoded before the first frame
+window.__hf = window.__hf || {{}}; (window.__hf.buildReady = window.__hf.buildReady || {{}}).pics = window.PICS = Promise.all({json.dumps(PICS)}.map((u) => {{ const i = new Image(); i.src = u; return i.decode().then(() => i, () => null); }}));
 </script>
 </body>
 </html>
