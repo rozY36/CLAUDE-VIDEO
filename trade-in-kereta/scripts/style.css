@@ -1,0 +1,17 @@
+@font-face { font-family: "BC"; font-weight: 900; font-style: normal; src: url("assets/fonts/barlow-condensed-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "BC"; font-weight: 900; font-style: italic; src: url("assets/fonts/barlow-condensed-latin-900-italic.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #000; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #1b1318; font-family: "BC", sans-serif; font-weight: 900; }
+#defs { position: absolute; }
+#world, .sc, .w, #streak, #flash { position: absolute; inset: 0; }
+.sc, .w { overflow: hidden; } .w { transform-origin: 540px 900px; }
+.sc svg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+svg text { font-family: "BC", sans-serif; font-weight: 900; paint-order: stroke fill; }
+svg path, svg rect, svg circle, svg text, svg polygon { stroke-linejoin: round; stroke-linecap: round; }
+#streak { left: -400px; right: -400px; z-index: 80; opacity: 0; background: repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.75) 46px 52px, transparent 52px 118px, rgba(255,255,255,.4) 118px 132px, transparent 132px 190px); }
+#flash { z-index: 81; opacity: 0; background: #fff; }
+.cap { position: absolute; left: 0; top: 1330px; width: 1080px; height: 230px; z-index: 90; display: flex; align-items: center; justify-content: center; }
+.cap p { max-width: 880px; text-align: center; text-wrap: balance; font-size: 98px; line-height: 1.0; color: #fff; -webkit-text-stroke: 20px #120c10; paint-order: stroke fill; letter-spacing: .5px; word-spacing: 12px; }
+.cap span { display: inline-block; }
+.cap span.on { color: #fff200; filter: drop-shadow(0 0 16px rgba(230,255,0,.75)); }
