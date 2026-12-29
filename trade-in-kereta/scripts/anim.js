@@ -1,6 +1,6 @@
 const tl = gsap.timeline({ paused: true }), $ = (q) => document.querySelector(q), $$ = (q) => gsap.utils.toArray(q);
 const ENV = $ENV; // voice level, 12 per second on the edited timeline
-gsap.set(".j", { svgOrigin: "0 0" }); gsap.set(".c", { svgOrigin: "540 960" });
+gsap.set(".j", { svgOrigin: "0 0" }); gsap.set(".c", { svgOrigin: "540 960" }); gsap.set("#wipe", { x: 1480, skewX: -12 });
 const HOME = { x: 0, y: 0, scale: 1, scaleX: 1, scaleY: 1, rotation: 0, opacity: 1 };
 const rest = (from) => Object.fromEntries(Object.keys(from).map((k) => [k, HOME[k]]));
 // entrances. Every time is a second on the edited timeline.
@@ -35,17 +35,19 @@ const fall = (cls, t0, t1, d = 1.5, spin = 260) => $$("." + cls).forEach((e, i) 
 const stream = (cls, t0, t1, dx, dy, arc = 420, d = 0.6) => { const L = $$("." + cls), gap = (t1 - t0 - d) / Math.max(1, L.length - 1); L.forEach((e, i) => { const t = t0 + gap * i; tl.set(e, { opacity: 0 }, 0); tl.set(e, { opacity: 1 }, t); tl.to(e, { x: dx, rotation: i % 2 ? 300 : -300, duration: d, ease: "none" }, t); tl.to(e, { y: dy / 2 - arc, duration: d / 2, ease: "power2.out" }, t); tl.to(e, { y: dy, duration: d / 2, ease: "power2.in" }, t + d / 2); tl.set(e, { opacity: 0 }, t + d); }); };
 const poof = (id, t) => { tl.fromTo("#" + id, { scale: 0, opacity: 1, rotation: -30 }, { scale: 1.25, rotation: 20, duration: 0.22, ease: "back.out(2)" }, t); tl.to("#" + id, { scale: 1.7, opacity: 0, duration: 0.25 }, t + 0.24); };
 
-// SCENE CHANGES
-[$SCENES].forEach(([id, a, b, tr, prev], i) => {
-  const w = "#" + id + " .w", p = prev && "#" + prev + " .w", d = 0.28;
-  tl.fromTo(`#${id}-dr`, { scale: 1.0, svgOrigin: "540 900" }, { scale: 1 + Math.min(0.1, 0.022 * (b - a)), svgOrigin: "540 900", duration: b - a, ease: "none" }, a);
-  if ($(`#${id} [id$="-bg"]`)) tl.fromTo(`#${id} [id$="-bg"]`, { scale: 1.05, x: i % 2 ? 12 : -12 }, { scale: 1.05 - Math.min(0.045, 0.012 * (b - a)), x: i % 2 ? -12 : 12, duration: b - a, ease: "none" }, a); // the set moves less than what stands in front of it
-  if ($(`#${id} [id$="-cl"]`)) tl.fromTo(`#${id} [id$="-cl"]`, { x: 26 }, { x: -46, duration: b - a, ease: "none" }, a);
-  if (tr === "whip" || tr === "whipr") { const s = tr === "whip" ? 1 : -1; tl.fromTo(w, { x: 1080 * s, skewX: -10 * s }, { x: 0, skewX: 0, duration: d, ease: "power3.out" }, a); if (p) tl.fromTo(p, { x: 0 }, { x: -520 * s, duration: d, ease: "power2.out", immediateRender: false }, a); tl.fromTo("#streak", { opacity: 0.85, x: 300 * s }, { opacity: 0, x: -500 * s, duration: 0.3, ease: "none", immediateRender: false }, a); }
-  if (tr === "up") { tl.fromTo(w, { y: 1920 }, { y: 0, duration: d + 0.04, ease: "power3.out" }, a); if (p) tl.fromTo(p, { y: 0 }, { y: -700, duration: d, ease: "power2.out", immediateRender: false }, a); }
-  if (tr === "zoom") tl.fromTo(w, { scale: 1.55, opacity: 0 }, { scale: 1, opacity: 1, duration: d, ease: "power3.out" }, a);
-  if (tr === "punch") tl.fromTo(w, { scale: 1.16 }, { scale: 1, duration: 0.3, ease: "power3.out" }, a);
-  if (tr === "iris") tl.fromTo(w, { clipPath: "circle(0px at 540px 860px)" }, { clipPath: "circle(1200px at 540px 860px)", duration: 0.36, ease: "power2.in" }, a);
+// SCENE CHANGES. T is the cut, on the word. One family, transforms only:
+// idle motion (a2..b2) rests while a push moves both pictures, so the browser only slides two finished pictures.
+// push = camera swings to the next set, both pictures locked edge to edge; zoom = fly into the old one and land in the new one; wipe = brand band, chapters only
+[$SCENES].forEach(([id, a, b, tr, prev, T, a2, b2], i) => {
+  const w = "#" + id + " .w", p = prev && "#" + prev + " .w", g = `#${id}-dr`;
+  tl.fromTo(g, { scale: 1.0, svgOrigin: "540 900" }, { scale: 1 + Math.min(0.1, 0.022 * (b2 - a2)), svgOrigin: "540 900", duration: b2 - a2, ease: "none" }, a2);
+  if ($(`#${id} [id$="-bg"]`)) tl.fromTo(`#${id} [id$="-bg"]`, { scale: 1.05, x: i % 2 ? 12 : -12 }, { scale: 1.05 - Math.min(0.045, 0.012 * (b2 - a2)), x: i % 2 ? -12 : 12, duration: b2 - a2, ease: "none" }, a2); // the set moves less than what stands in front of it
+  if ($(`#${id} [id$="-cl"]`)) tl.fromTo(`#${id} [id$="-cl"]`, { x: 26 }, { x: -46, duration: b2 - a2, ease: "none" }, a2);
+  if (tr[0] === "p" && p) { const k = tr === "pushu" ? "y" : "x", D = k === "y" ? 1920 : tr === "pushr" ? -1080 : 1080, t0 = T - $LEAD, d = $LEAD + $TAIL, ease = "power2.inOut", m = { duration: d, ease, immediateRender: false };
+    tl.fromTo(w, { [k]: D }, { [k]: 0, duration: d, ease }, t0); tl.fromTo(p, { [k]: 0 }, { [k]: -D, ...m }, t0);
+    tl.set("#streak", { rotation: k === "y" ? 90 : 0 }, t0); tl.fromTo("#streak", { opacity: 0 }, { opacity: 0.5, duration: d / 2, ease: "sine.in", immediateRender: false }, t0); tl.to("#streak", { opacity: 0, duration: d / 2, ease: "sine.out" }, t0 + d / 2); }
+  if (tr === "zoom") { if (p) tl.fromTo(p, { scale: 1 }, { scale: 1.42, duration: 0.17, ease: "power2.in", immediateRender: false }, T - 0.17); tl.fromTo(`#${id}-zm`, { scale: 0.875 }, { scale: 1, duration: 0.42, ease: "power3.out" }, T - 0.02); }
+  if (tr === "wipe") { tl.fromTo("#wipe", { x: 1480 }, { x: -2520, duration: 0.56, ease: "sine.inOut", immediateRender: false }, T - 0.28); tl.fromTo(`#${id}-zm`, { scale: 0.9 }, { scale: 1, duration: 0.5, ease: "power2.out" }, T); }
 });
 // every character breathes and blinks
 [$PEOPLE].forEach(([id, a, b], k) => { osc(`#${id}-top`, a, b, { y: -7 }, 0.55); for (let t = a + 0.7 + (k % 5) * 0.23; t < b - 0.1; t += 2.3) { if ($(`#${id}-lid`)) tl.set(`#${id}-lid`, { opacity: 1 }, t), tl.set(`#${id}-lid`, { opacity: 0 }, t + 0.09); } });
@@ -54,5 +56,7 @@ const poof = (id, t) => { tl.fromTo("#" + id, { scale: 0, opacity: 1, rotation: 
 // CAPTIONS: the spoken word turns yellow; loud words jump, quiet words stay small
 $$(".cap").forEach((c) => {
   const s = [...c.querySelectorAll("span")]; tl.fromTo(c.firstElementChild, { scale: 0.82, y: 26 }, { scale: 1, y: 0, duration: 0.15, ease: "back.out(2)" }, +c.dataset.start);
-  s.forEach((w, i) => { const t = +w.dataset.t, e = +w.dataset.e, k = 1.05 + 0.13 * Math.max(0, e); tl.set(w, { className: "on" }, t); tl.fromTo(w, { scale: 1 }, { scale: k, duration: 0.09, ease: "power2.out", immediateRender: false }, t); if (s[i + 1]) tl.set(w, { className: "" }, +s[i + 1].dataset.t), tl.to(w, { scale: 1, duration: 0.1 }, +s[i + 1].dataset.t); });
+  s.forEach((w, i) => { const t = +w.dataset.t, e = +w.dataset.e, k = 1.05 + 0.09 * Math.max(0, e), n = s[i + 1], f = { immediateRender: false };
+    tl.fromTo(w, { color: "#fff", scale: 1 }, { color: "#fff200", scale: k, duration: 0.07, ease: "power2.out", ...f }, t);
+    if (n) tl.fromTo(w, { color: "#fff200", scale: k }, { color: "#fff", scale: 1, duration: 0.09, ...f }, Math.max(+n.dataset.t, t + 0.07)); });
 });

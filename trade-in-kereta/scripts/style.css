@@ -9,9 +9,11 @@ body { background: #000; }
 .sc svg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
 svg text { font-family: "BC", sans-serif; font-weight: 900; paint-order: stroke fill; }
 svg path, svg rect, svg circle, svg text, svg polygon { stroke-linejoin: round; stroke-linecap: round; }
-#streak { left: -400px; right: -400px; z-index: 80; opacity: 0; background: repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.75) 46px 52px, transparent 52px 118px, rgba(255,255,255,.4) 118px 132px, transparent 132px 190px); }
+#streak { left: -500px; width: 2080px; top: -100px; height: 2120px; z-index: 80; opacity: 0; background: repeating-linear-gradient(0deg, transparent 0 58px, rgba(255,255,255,.28) 74px 78px, transparent 96px 170px, rgba(255,255,255,.16) 190px 198px, transparent 220px 290px); }
+#wipe { position: absolute; left: 0; top: -20px; width: 2100px; height: 1960px; z-index: 85; background: linear-gradient(90deg, #ffd22e 0 70px, #fff 70px 130px, #8f0f1a 130px, #d3202a 260px, #ee3a40 1050px, #d3202a 1840px, #8f0f1a 1970px, #fff 1970px 2030px, #ffd22e 2030px); box-shadow: 0 0 90px rgba(0,0,0,.55); }
 #flash { z-index: 81; opacity: 0; background: #fff; }
 .cap { position: absolute; left: 0; top: 1330px; width: 1080px; height: 230px; z-index: 90; display: flex; align-items: center; justify-content: center; }
-.cap p { max-width: 880px; text-align: center; text-wrap: balance; font-size: 98px; line-height: 1.0; color: #fff; -webkit-text-stroke: 20px #120c10; paint-order: stroke fill; letter-spacing: .5px; word-spacing: 12px; }
-.cap span { display: inline-block; }
-.cap span.on { color: #fff200; filter: drop-shadow(0 0 16px rgba(230,255,0,.75)); }
+.cap p { max-width: 900px; text-align: center; text-wrap: balance; font-size: 98px; line-height: 1.0; color: #fff; -webkit-text-stroke: 20px #120c10; paint-order: stroke fill; letter-spacing: .5px; }
+/* the gap is a margin: gsap drops the spaces between words when it measures a hidden caption */
+.cap span { display: inline-block; margin: 0 17px; }
+.w, #streak, #wipe, #flash { will-change: transform, opacity; backface-visibility: hidden; }

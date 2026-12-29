@@ -7,6 +7,7 @@ Kartun penuh dari awal sampai habis; raw footage dipakai untuk suara sahaja. Bel
 - `scripts/b3.py`, `parts3.py`, `bg3.py`: model 3D (Blender Cycles) untuk prop, badan, tulisan dan set. `render3.py` render apa yang scene perlukan sahaja ke `assets/3d/` (tak masuk git).
 - `scripts/photo.py`: gambar pengguna yang dah dipotong (`assets/gambar/cut/*.png`: 7 kereta, 3 kepala) jadi `assets/3d/ph-*.webp`. Muka tak diubah.
 - `scripts/build_music.py`: lagu asal ikut cerita, dimainkan dengan FluidR3 GM, turun sendiri bila suara masuk.
+- Peralihan (`anim.js`, SCENE CHANGES): tolak tepi ke tepi, zoom, dan jalur merah untuk tukar bab (`CHAP` dalam `gen.py`). Potongan jatuh tepat pada perkataan; gerakan kecil berhenti semasa tolak supaya tak lag.
 - `transcript.json`: perkataan yang dah dibetulkan. `edl.json`, `words.json`, `cues.json`, `chapters.json`, `index.html`: dijana, jangan edit terus.
 - `assets/gambar/`: tempat gambar pengguna (tak masuk git, repo ini public).
 

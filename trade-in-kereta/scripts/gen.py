@@ -19,14 +19,16 @@ def fx(n,t,v,d=None):
     ms,L_=HIT.get(n,(0,SYN.get(n))); g=round(min(3.9,v*10**((-22+BASS.get(n,0)-LV[n])/20)),3); sfx.append([round(max(0,t),3),n,ms,d or L_,g])  # v=1 puts the hit about 7 dB under the voice
 sec=[];js=[];meta=[];ppl=[]
 AUTO={'whip':('whoosh-short',.32),'whipr':('whoosh-short',.32),'up':('whoosh',.32),'zoom':('whoosh',.26),'iris':('whoosh',.3)}
+TR={'cut':'cut','whip':'pushl','whipr':'pushr','up':'pushu','zoom':'zoom','punch':'zoom','iris':'zoom'}; CHAP={'s08','s19','s28','s34','s45','s52'}; LEAD,TAIL=.21,.25
+kind=lambda s:'wipe' if s['id'] in CHAP else TR[s['tr']]
 ids=[s['id'] for s in L]; assert len(ids)==len(set(ids))
 for i,s in enumerate(L):
-    a=o(s['t']) if i else 0; b=o(L[i+1]['t'])+.34 if i+1<len(L) else END; n=s['id']
-    sec.append(f'<section id="{n}" class="clip sc" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="{i%2}" data-track-kind="graphics" style="z-index:{i+1}"><div class="w"><svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"><g id="{n}-sh"><g id="{n}-cam" class="c"><g id="{n}-dr">{s["svg"]}</g></g></g>{VIG}{s["top"]}</svg></div></section>')
-    meta.append(f'["{n}", {a:.3f}, {b:.3f}, "{s["tr"]}", {json.dumps(ids[i-1]) if i else "null"}]')
-    ppl+=[f'["{p}", {a:.3f}, {b:.3f}]' for p in dict.fromkeys(re.findall(r'id="([\w]+)-top"',s['svg']+s['top']))]
-    js.append(f'// {n}\n{{ const S = "{n}", A = {a:.3f}, B = {b:.3f};\n'+re.sub(r'@([\d.]+)',lambda m:str(o(float(m[1]))),s['js'].strip())+' }')
-    if i and s['tr'] in AUTO: fx(AUTO[s['tr']][0],a+.03,AUTO[s['tr']][1])
+    T=o(s['t']) if i else 0; k=kind(s); a=T-(LEAD if k[0]=='p' else 0); b=o(L[i+1]['t'])+(TAIL if kind(L[i+1])[0]=='p' else 0) if i+1<len(L) else END; n=s['id']; b2=b-(LEAD+TAIL if i+1<len(L) and kind(L[i+1])[0]=='p' else 0); a2=T+TAIL if k[0]=='p' else a; A0=a if k[0]=='p' or not i else T-.12  # things start arriving during the change, so no set shows up empty
+    sec.append(f'<section id="{n}" class="clip sc" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="{i%2}" data-track-kind="graphics" style="z-index:{i+1}"><div class="w"><svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"><g id="{n}-zm" class="c"><g id="{n}-sh"><g id="{n}-cam" class="c"><g id="{n}-dr">{s["svg"]}</g></g></g></g>{VIG}{s["top"]}</svg></div></section>')
+    meta.append(f'["{n}", {a:.3f}, {b:.3f}, "{k}", {json.dumps(ids[i-1]) if i else "null"}, {T:.3f}, {a2:.3f}, {b2:.3f}]')
+    ppl+=[f'["{p}", {a2:.3f}, {b2:.3f}]' for p in dict.fromkeys(re.findall(r'id="([\w]+)-top"',s['svg']+s['top']))]
+    js.append(f'// {n}\n{{ const S = "{n}", A = {A0:.3f}, B = {b:.3f};\n'+re.sub(r'@([\d.]+)',lambda m:str(o(float(m[1]))),s['js'].strip())+' }')
+    if i and (s['tr'] in AUTO or k=='wipe'): fx('whoosh' if k=='wipe' else AUTO[s['tr']][0],T,.4 if k=='wipe' else AUTO[s['tr']][1])
     for f in s['fx']: fx(f[0],o(f[1]),f[2],*(f[3:]))
 # captions
 G=[];cur=[]
@@ -47,7 +49,7 @@ while k<len(G):
 cap=[]
 for k,g in enumerate(G):
     a=g[0]['a']; nx=G[k+1][0]['a'] if k+1<len(G) else END; b=min(nx,g[-1]['b']+.45)
-    cap.append(f'<div id="cap-{k+1:03d}" class="clip cap" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="3" data-track-kind="captions"><p>'+' '.join(f'<span data-t="{w["a"]:.3f}" data-e="{w["e"]}">{w["t"].upper()}</span>' for w in g)+'</p></div>')
+    cap.append(f'<div id="cap-{k+1:03d}" class="clip cap" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="3" data-track-kind="captions"><p>'+''.join(f'<span data-t="{w["a"]:.3f}" data-e="{w["e"]}">{w["t"].upper()}</span>' for w in g)+'</p></div>')
 hits=[];last=-9
 for w in WD:
     if w['e']>.45 and w['a']-last>.55: hits.append(f'[{w["a"]:.3f}, {w["e"]}]'); last=w['a']
@@ -57,7 +59,7 @@ for i,(a,n,ms,d,v) in enumerate(sfx):
     aud.append(f'<audio id="sfx-{i+1:03d}-{n}" data-start="{a:.3f}" data-duration="{d:.3f}" data-media-start="{ms}" data-volume="{v}" data-track-index="{12+l}" src="assets/sfx/{n}.mp3"></audio>')
 json.dump(dict(sfx=sfx,end=END),open(P/'cues.json','w'))
 json.dump([[round(o(t),2),n] for t,n in ((0,'Mula'),(20.64,'Contoh 1'),(43.22,'Tak boleh!'),(62.88,'Contoh 2'),(82.5,'Dapat cash'),(97,'Contoh 3'),(117.34,'Rumusan'),(126.56,'Cara hantar'),(139.95,'Susut nilai'),(154.15,'Kereta recon'),(165.3,'Penutup'))],open(P/'chapters.json','w'))
-prel=(H/'anim.js').read_text().replace('$ENV',json.dumps(W['env12'])).replace('$SCENES',', '.join(meta)).replace('$PEOPLE',', '.join(ppl)).replace('$HITS',', '.join(hits))
+prel=(H/'anim.js').read_text().replace('$LEAD',str(LEAD)).replace('$TAIL',str(TAIL)).replace('$ENV',json.dumps(W['env12'])).replace('$SCENES',', '.join(meta)).replace('$PEOPLE',', '.join(ppl)).replace('$HITS',', '.join(hits))
 nl='\n'
 json.dump(NEED,open(P/'assets/3d/manifest.json','w'),indent=0)
 PICS=sorted(set(re.findall(r'assets/3d/[\w.-]+\.webp',''.join(sec))))
@@ -76,7 +78,7 @@ PICS=sorted(set(re.findall(r'assets/3d/[\w.-]+\.webp',''.join(sec))))
 <div id="world">
 {nl.join(sec)}
 </div>
-<div id="streak"></div><div id="flash"></div>
+<div id="streak"></div><div id="wipe"></div><div id="flash"></div>
 <!-- CAPTIONS -->
 {nl.join(cap)}
 <!-- SOUND -->
