@@ -27,6 +27,8 @@ const face = (id, f, t) => FACES.forEach((n) => { if ($(`#${id}-${n}`)) tl.set(`
 const talk = (id, t0, t1) => { face(id, "talk", t0); for (let i = Math.ceil(t0 * 12); i < t1 * 12 - 1; i++) { const v = (ENV[i] || 0) * (i % 2 ? 0.45 : 1); tl.to(`#${id}-nod`, { y: -13 * v, scaleY: 1 + 0.05 * v, scaleX: 1 - 0.02 * v, duration: 1 / 12, ease: "sine.inOut" }, i / 12); } tl.to(`#${id}-nod`, { y: 0, scaleY: 1, scaleX: 1, duration: 0.1 }, t1); };
 // cars always drive in nose first
 const drive = (id, t, from, d = 0.8, turns = 3, ease = "power3.out") => { const f = +$("#" + id).dataset.face || 1; tl.fromTo("#" + id, { x: -f * Math.max(1000, Math.abs(from)) }, { x: 0, duration: d, ease }, t); tl.to(`#${id}-b`, { keyframes: { y: [0, 7, -5, 0], rotation: [0, f * 1.6, -f * 0.6, 0] }, duration: 0.36 }, t + d * 0.72); };
+// a short roll to a soft stop, for cars that already stand at their own side
+const roll2 = (id, t, from, d) => { if (from) tl.fromTo("#" + id, { x: from }, { x: 0, duration: d, ease: "power2.out" }, t); const f = +$("#" + id).dataset.face || 1; tl.to(`#${id}-b`, { keyframes: { y: [0, 6, -3, 0], rotation: [0, f * 1.3, -f * 0.4, 0] }, duration: 0.42 }, t + d * 0.7); };
 const roll = (id, t0, t1, x, turns = 3) => { tl.to("#" + id, { x, duration: t1 - t0, ease: "none" }, t0); $$(`#${id}-w1,#${id}-w2`).forEach((w) => tl.to(w, { rotation: -360 * turns, duration: t1 - t0, ease: "none" }, t0)); };
 const lamp = (id, t) => tl.to(`#${id}-lamp`, { keyframes: { opacity: [0, 1, 0.1, 1, 0.75] }, duration: 0.45, ease: "none" }, t);
 const rm = (n) => "RM" + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ",");

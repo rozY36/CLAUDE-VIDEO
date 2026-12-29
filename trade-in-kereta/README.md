@@ -8,6 +8,7 @@ Kartun penuh dari awal sampai habis; raw footage dipakai untuk suara sahaja. Bel
 - `scripts/photo.py`: gambar pengguna yang dah dipotong (`assets/gambar/cut/*.png`: 7 kereta, 3 kepala) jadi `assets/3d/ph-*.webp`. Muka tak diubah.
 - `scripts/build_music.py`: lagu asal ikut cerita, dimainkan dengan FluidR3 GM, turun sendiri bila suara masuk.
 - Peralihan (`anim.js`, SCENE CHANGES): tolak tepi ke tepi, zoom, dan jalur merah untuk tukar bab (`CHAP` dalam `gen.py`). Potongan jatuh tepat pada perkataan; gerakan kecil berhenti semasa tolak supaya tak lag.
+- `scripts/preview_canvas.js`: enjin lukis untuk preview dalam telefon (kanvas). Render akhir guna SVG terus.
 - `transcript.json`: perkataan yang dah dibetulkan. `edl.json`, `words.json`, `cues.json`, `chapters.json`, `index.html`: dijana, jangan edit terus.
 - `assets/gambar/`: tempat gambar pengguna (tak masuk git, repo ini public).
 

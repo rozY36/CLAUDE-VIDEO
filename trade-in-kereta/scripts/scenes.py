@@ -5,8 +5,8 @@ def sc(id,t,tr,svg,js='',fx=(),top=''): S.append(dict(id=id,t=t,tr=tr,svg=svg,js
 YEL='#f4c21f';BLU='#2d6fd2';RED='#d8232f';SIL='#c9d0da';WHT='#f5f7fa';BLK='#26242c'
 KEY=KEYS()
 
-sc('s01',0,'cut',bg('s01','hw','sunset',clouds='sunset')+car('c1a',255,1300,'myvi',YEL,.92,1)+car('c1b',850,1300,'alphard',BLK,.92)+title('t1a',540,300,'TRADE-IN',250,'#ffd22e',40)+title('t1b',540,500,'KERETA?',190,'#fff',34)+SWAP('sw1',540,712,.86)+person('p1',540,1850,.98,**ROZY,faces=('talk',)),
-'''drive("c1a", 0, -190, 1.1, 1.4); drive("c1b", 0, 190, 1.1, 1.4); lamp("c1b", 0.7); talk("p1", 0, B); pose("p1", { al: 40, fl: 60, ar: 40, fr: 60 });
+sc('s01',0,'cut',bg('s01','hw','sunset',clouds='sunset')+car('c1b',215,1290,'alphard',BLK,.92)+car('c1a',880,1300,'myvi',YEL,.92,1)+title('t1a',540,300,'TRADE-IN',250,'#ffd22e',40)+title('t1b',540,500,'KERETA?',190,'#fff',34)+SWAP('sw1',540,712,.86)+person('p1',540,1850,.98,**ROZY,faces=('talk',)),
+'''roll2("c1b", 0, -400, 1.15); roll2("c1a", 0, 400, 1.15); lamp("c1b", 0.7); talk("p1", 0, B); pose("p1", { al: 40, fl: 60, ar: 40, fr: 60 });
 wag("p1", "fl", 0, B, 60, 85, 0.24); wag("p1", "fr", 0.1, B, 60, 88, 0.26); wag("p1", "head", 0, B, -4, 4, 0.4);
 slam("#t1a", @1.24); shk(S, @1.24, 30); slam("#t1b", @1.75); shk(S, @1.75, 18); pop("#sw1", @1.4); to("#sw1", @1.5, { rotation: 360 }, 0.9, "power2.inOut");''',
 [('vroom',0,.3),('impact-bass-1',1.24,.6),('impact-bass-1',1.75,.45),('pop',1.45,.4)])
@@ -227,7 +227,7 @@ show('s49',161.25,'stepwgn',WHT,'#1f7a4a','#2a9d61','STEPWGN','',161.42,0,'whip'
 
 SHIP=spr('ship',(-580,-460,1160,680))
 sc('s50',161.95,'whip',bg('s50','port',clouds='day')+at('sh50',560,1020,SHIP,.95)+at('cr50',0,0,spr('crane',(-60,130,1000,1200),res=1.1))+at('hk50',600,300,spr('hook',(-200,-10,400,540))+car('c50h',0,700,'alphard',WHT,.75))+car('c50a',220,1480,'civic',RED,.8)+car('c50b',800,1480,'stepwgn',WHT,.85)+title('t50',560,200,'BANYAK LAGI!',180,'#ffd22e',34),
-'''inn("#sh50", A, { x: 500 }, 1.2, "power2.out"); osc("#sh50", A + 1.2, B, { y: 10 }, 0.4); osc("#hk50", A, B, { rotation: 4 }, 0.5); inn("#hk50", A, { y: -300 }, 0.9, "power2.out"); slam("#t50", @162.4); shk(S, @162.4, 22); drive("c50a", @162.4, -900, 0.6, 3); drive("c50b", @162.7, 900, 0.6, 3); cam0(S, 540, 960, 1);''',
+'''inn("#sh50", A, { x: 500 }, 1.2, "power2.out"); osc("#sh50", A + 1.2, B, { y: 10 }, 0.4); osc("#hk50", A, B, { rotation: 4 }, 0.5); inn("#hk50", A, { y: -300 }, 0.9, "power2.out"); slam("#t50", @162.4); shk(S, @162.4, 22); drive("c50a", @162.75, -900, 0.6, 3); drive("c50b", @162.35, 900, 0.6, 3); cam0(S, 540, 960, 1);''',
 [('ship',162.0,.3),('impact-bass-1',162.4,.45),('vroom',162.7,.3)])
 
 sc('s51',163.95,'zoom',rays('ry51','#123a7a','#1a4c9e',540,760)+at('gl51',540,740,C(0,0,700,'url(#glow)',0))+at('sd51',540,760,spr('shield',(-430,-470,860,910),res=1.6),1.12)+confetti('cf51',20,4),
@@ -235,5 +235,5 @@ sc('s51',163.95,'zoom',rays('ry51','#123a7a','#1a4c9e',540,760)+at('gl51',540,74
 [('impact-bass-2',164.66,.75),('sparkle',164.7,.5)])
 
 sc('s52',165.3,'up',bg('s52','showroom','day',0)+car('c52a',215,1280,'alphard',BLK,.92,1)+car('c52b',880,1280,'civic',RED,.92)+title('t52',540,280,'ROZY',330,'#ffd22e',50)+pill('u52a',540,510,'KERETA RECON JEPUN',88,'#d12a34','#fff')+pill('u52b',540,650,'WARANTI 10 TAHUN',84,'#fff')+person('p52',540,1800,.98,**ROZY,faces=('talk','grin'))+confetti('cf52',22,12),
-'''talk("p52", A, @167.12); face("p52", "grin", @167.14); drive("c52a", A, -900, 0.6, 3); drive("c52b", A, 900, 0.6, 3); lamp("c52b", A + 0.7); slam("#t52", @165.72); shk(S, @165.72, 36); pop("#u52a", @165.95); pop("#u52b", @166.2); pose("p52", { al: 15, ar: 15 }); mv("p52", A + 0.2, { ar: 140, fr: 10 }); wag("p52", "fr", A + 0.4, B, -10, 40, 0.18); pop("#bt52", @166.35, 0.4); osc("#bt52", @166.9, B, { scale: 1.06 }, 0.28); fall("cf52", @165.72, B, 1.9, 500); $$(".cf52").forEach((e) => tl.set(e, { y: -300 }, 0)); wag("p52", "head", A, B, -5, 5, 0.3);''',
+'''talk("p52", A, @167.12); face("p52", "grin", @167.14); drive("c52a", A, -900, 0.6, 3); roll2("c52b", A, 0, 0.6); lamp("c52b", A + 0.7); slam("#t52", @165.72); shk(S, @165.72, 36); pop("#u52a", @165.95); pop("#u52b", @166.2); pose("p52", { al: 15, ar: 15 }); mv("p52", A + 0.2, { ar: 140, fr: 10 }); wag("p52", "fr", A + 0.4, B, -10, 40, 0.18); pop("#bt52", @166.35, 0.4); osc("#bt52", @166.9, B, { scale: 1.06 }, 0.28); fall("cf52", @165.72, B, 1.9, 500); $$(".cf52").forEach((e) => tl.set(e, { y: -300 }, 0)); wag("p52", "head", A, B, -5, 5, 0.3);''',
 [('impact-bass-2',165.72,.7),('pop',165.95,.4),('pop',166.2,.4),('notification',166.4,.5),('sparkle',166.95,.4)],top=at('bt52',540,1640,spr('pill',(-430,-100,860,220),'BERMINAT? ROGER!',104,'#25d366','#ffffff')))
